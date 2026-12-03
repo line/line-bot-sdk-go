@@ -25,7 +25,7 @@ import (
 )
 
 // CouponCreateRequest
-// Request object for creating a coupon. Contains all configurable coupon properties.
+// Request object for creating a coupon. Contains all configurable coupon properties. Specify the coupon period using one of these patterns: - endTimestamp - acquireEndTimestamp with expirationDay - expirationDay only - no period fields
 
 type CouponCreateRequest struct {
 
@@ -50,9 +50,21 @@ type CouponCreateRequest struct {
 	Description string `json:"description,omitempty"`
 
 	/**
-	 * Coupon expiration time (epoch seconds). Coupon cannot be used after this time. (Required)
+	 * End time for coupon acquisition and usage (epoch seconds). Users can acquire and use the coupon until this time. Do not specify with acquireEndTimestamp or expirationDay.
 	 */
 	EndTimestamp int64 `json:"endTimestamp"`
+
+	/**
+	 * End time for coupon acquisition (epoch seconds). Acquisition has no end time when this field is omitted. Specify with expirationDay, and do not specify with endTimestamp.
+	 */
+	AcquireEndTimestamp int64 `json:"acquireEndTimestamp"`
+
+	/**
+	 * Number of days a ticket remains usable after acquisition. The ticket expires at the end of the day this many days after it is acquired.
+	 * minimum: 1
+	 * maximum: 365
+	 */
+	ExpirationDay int32 `json:"expirationDay,omitempty"`
 
 	/**
 	 * URL of the main image representing the coupon. Displayed in the coupon list.
@@ -147,6 +159,24 @@ func (cr *CouponCreateRequest) UnmarshalJSON(data []byte) error {
 		err = json.Unmarshal(raw["endTimestamp"], &cr.EndTimestamp)
 		if err != nil {
 			return fmt.Errorf("JSON parse error in int64(EndTimestamp): %w", err)
+		}
+
+	}
+
+	if raw["acquireEndTimestamp"] != nil {
+
+		err = json.Unmarshal(raw["acquireEndTimestamp"], &cr.AcquireEndTimestamp)
+		if err != nil {
+			return fmt.Errorf("JSON parse error in int64(AcquireEndTimestamp): %w", err)
+		}
+
+	}
+
+	if raw["expirationDay"] != nil {
+
+		err = json.Unmarshal(raw["expirationDay"], &cr.ExpirationDay)
+		if err != nil {
+			return fmt.Errorf("JSON parse error in int32(ExpirationDay): %w", err)
 		}
 
 	}

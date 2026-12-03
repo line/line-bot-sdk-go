@@ -50,9 +50,21 @@ type CouponResponse struct {
 	Description string `json:"description,omitempty"`
 
 	/**
-	 * Coupon expiration time (epoch seconds). Coupon cannot be used after this time.
+	 * End time for coupon usage (epoch seconds). Contains the endTimestamp specified at creation, or a future timestamp when endTimestamp was omitted.
 	 */
 	EndTimestamp int64 `json:"endTimestamp"`
+
+	/**
+	 * End time for coupon acquisition (epoch seconds). Null when acquisition has no end time.
+	 */
+	AcquireEndTimestamp int64 `json:"acquireEndTimestamp"`
+
+	/**
+	 * Number of days a ticket remains usable after acquisition. Null when the coupon does not expire based on the ticket acquisition date.
+	 * minimum: 1
+	 * maximum: 365
+	 */
+	ExpirationDay int32 `json:"expirationDay,omitempty"`
 
 	/**
 	 * URL of the main image representing the coupon. Displayed in the coupon list.
@@ -171,6 +183,24 @@ func (cr *CouponResponse) UnmarshalJSON(data []byte) error {
 		err = json.Unmarshal(raw["endTimestamp"], &cr.EndTimestamp)
 		if err != nil {
 			return fmt.Errorf("JSON parse error in int64(EndTimestamp): %w", err)
+		}
+
+	}
+
+	if raw["acquireEndTimestamp"] != nil {
+
+		err = json.Unmarshal(raw["acquireEndTimestamp"], &cr.AcquireEndTimestamp)
+		if err != nil {
+			return fmt.Errorf("JSON parse error in int64(AcquireEndTimestamp): %w", err)
+		}
+
+	}
+
+	if raw["expirationDay"] != nil {
+
+		err = json.Unmarshal(raw["expirationDay"], &cr.ExpirationDay)
+		if err != nil {
+			return fmt.Errorf("JSON parse error in int32(ExpirationDay): %w", err)
 		}
 
 	}
