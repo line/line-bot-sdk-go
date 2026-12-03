@@ -22,6 +22,9 @@ public class IsOmitEmptyFunction implements Function {
         if (var.required) {
             return false;
         }
+        if (Boolean.TRUE.equals(var.vendorExtensions.get("x-omit-empty"))) {
+            return true;
+        }
         if (var.isEnum) {
             // In golang, we are defining enum values like this:
             /*
