@@ -52,12 +52,12 @@ type CouponCreateRequest struct {
 	/**
 	 * End time for coupon acquisition and usage (epoch seconds). Users can acquire and use the coupon until this time. Do not specify with acquireEndTimestamp or expirationDay.
 	 */
-	EndTimestamp int64 `json:"endTimestamp"`
+	EndTimestamp int64 `json:"endTimestamp,omitempty"`
 
 	/**
 	 * End time for coupon acquisition (epoch seconds). Acquisition has no end time when this field is omitted. Specify with expirationDay, and do not specify with endTimestamp.
 	 */
-	AcquireEndTimestamp int64 `json:"acquireEndTimestamp"`
+	AcquireEndTimestamp int64 `json:"acquireEndTimestamp,omitempty"`
 
 	/**
 	 * Number of days a ticket remains usable after acquisition. The ticket expires at the end of the day this many days after it is acquired.

@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -146,5 +147,41 @@ func TestGetCouponDetailWithHttpInfo(t *testing.T) {
 	}
 	if result.Status != "RUNNING" {
 		t.Errorf("Expected Status 'RUNNING', got %s", result.Status)
+	}
+}
+
+func TestGetCouponDetail_ItShouldDecodePeriodOptions(t *testing.T) {
+	for _, tt := range []struct {
+		name                string
+		periodJSON          string
+		acquireEndTimestamp int64
+		expirationDay       int32
+	}{
+		{name: "acquisition deadline and expiration", periodJSON: `"acquireEndTimestamp":1700000000,"expirationDay":30`, acquireEndTimestamp: 1700000000, expirationDay: 30},
+		{name: "expiration only", periodJSON: `"acquireEndTimestamp":null,"expirationDay":365`, expirationDay: 365},
+		{name: "no acquisition deadline or expiration", periodJSON: `"acquireEndTimestamp":null,"expirationDay":null`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.Path != "/v2/bot/coupon/COUPON123" {
+					t.Errorf("Expected GET /v2/bot/coupon/COUPON123, got %s %s", r.Method, r.URL.Path)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprintf(w, `{"couponId":"COUPON123","endTimestamp":1800000000,%s}`, tt.periodJSON)
+			}))
+			defer server.Close()
+			client, err := messaging_api.NewMessagingApiAPI("channelToken", messaging_api.WithEndpoint(server.URL))
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := client.GetCouponDetail("COUPON123")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.CouponId != "COUPON123" || result.EndTimestamp != 1800000000 || result.AcquireEndTimestamp != tt.acquireEndTimestamp || result.ExpirationDay != tt.expirationDay {
+				body, _ := json.Marshal(result)
+				t.Errorf("Unexpected coupon period response: %s", body)
+			}
+		})
 	}
 }

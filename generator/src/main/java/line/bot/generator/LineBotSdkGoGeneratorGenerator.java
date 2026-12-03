@@ -1,8 +1,11 @@
 package line.bot.generator;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Properties;
 
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -13,6 +16,7 @@ import org.openapitools.codegen.model.ModelsMap;
 
 // https://github.com/OpenAPITools/openapi-generator/blob/master/modules/openapi-generator/src/main/java/org/openapitools/codegen/languages/AbstractGoCodegen.java
 public class LineBotSdkGoGeneratorGenerator extends AbstractGoCodegen {
+    private final Properties omitEmptyFields = new Properties();
 
     /**
      * Configures the type of generator.
@@ -40,6 +44,15 @@ public class LineBotSdkGoGeneratorGenerator extends AbstractGoCodegen {
 
     public LineBotSdkGoGeneratorGenerator() {
         super();
+        try (InputStream input = getClass().getResourceAsStream(
+                "/line-bot-sdk-go-generator/omit-empty.properties")) {
+            if (input == null) {
+                throw new IllegalStateException("Missing omit-empty field configuration");
+            }
+            omitEmptyFields.load(input);
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot load omit-empty field configuration", e);
+        }
         embeddedTemplateDir = templateDir = "line-bot-sdk-go-generator";
         modelTemplateFiles.remove("model.mustache");
         modelTemplateFiles.put("line-bot-sdk-go-generator/model.pebble", ".go");
@@ -90,6 +103,8 @@ public class LineBotSdkGoGeneratorGenerator extends AbstractGoCodegen {
                     }
 
                     var.getVendorExtensions().put("x-type", type(model, var));
+                    var.getVendorExtensions().put("x-omit-empty", Boolean.parseBoolean(
+                            omitEmptyFields.getProperty(model.classname + "." + var.baseName)));
                 }
             }
         }
