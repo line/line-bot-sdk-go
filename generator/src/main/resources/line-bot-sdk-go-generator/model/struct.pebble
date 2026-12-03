@@ -38,7 +38,8 @@ type {{model.classname}} struct {
      * @see <a href="{{var.externalDocs.url}}">{{ var.externalDocs.summary | escape }} Documentation</a>
     {% endif -%}
      */
-    {{ var.name }} {{ var.vendorExtensions.get("x-type") }} `json:"{{var.baseName}}{% if isOmitEmpty(var) %},omitempty{% endif %}"`
+    {% set optionalCouponTimestamp = model.classname == "CouponCreateRequest" and not var.required and (var.baseName == "endTimestamp" or var.baseName == "acquireEndTimestamp") -%}
+    {{ var.name }} {{ var.vendorExtensions.get("x-type") }} `json:"{{var.baseName}}{% if isOmitEmpty(var) or optionalCouponTimestamp %},omitempty{% endif %}"`
     {% endif %}
 {% endfor %}
 }
