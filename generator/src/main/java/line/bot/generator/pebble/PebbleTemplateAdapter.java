@@ -29,7 +29,6 @@ public class PebbleTemplateAdapter extends AbstractTemplatingEngineAdapter {
         )))
         .autoEscaping(false)
         // Pebble 4.2 requires explicit access to the model getters used by our templates.
-        // https://github.com/line/line-bot-sdk-go/pull/746
         .methodAccessValidator(AllowlistMethodAccessValidator.builder()
             .allowDefaults()
             .allowTypes(ExternalDocumentation.class, CodegenModel.class, CodegenProperty.class,
